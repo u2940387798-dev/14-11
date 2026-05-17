@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>14:11 CLICKER FULL</title>
+<style>
+body{
+margin:0;
+background:#050000;
+color:#ff3333;
+font-family:monospace;
+overflow:hidden;
+}#bg1411{ position:fixed; top:0;left:0; width:100%;height:100%; pointer-events:none; z-index:-1; }
+
+.bgText{ position:absolute; color:rgba(255,0,0,0.12); animation:floatBg linear infinite; user-select:none; }
+
+@keyframes floatBg{ 0%{transform:translateY(0px)} 50%{transform:translateY(-25px)} 100%{transform:translateY(0px)} }
+
+#score{ position:fixed; top:10px; left:10px; font-size:20px; z-index:100; }
+
+#levelBox{ position:fixed; top:10px; right:10px; padding:6px 10px; background:rgba(0,0,0,0.8); border:2px solid red; z-index:100; }
+
+#click{ width:70vw; max-width:380px; position:fixed; left:50%; bottom:110px; transform:translateX(-50%); filter:drop-shadow(0 0 20px red); }
+
+.left-ui{ position:fixed; left:10px; top:70px; display:flex; flex-direction:column; }
+
+.btn{ margin:5px; padding:10px; width:160px; background:#220000; border:2px solid red; color:#ff6666; }
+
+.popup{ display:none; position:fixed; top:0;left:0; width:100%;height:100%; background:rgba(0,0,0,0.95); overflow:auto; }
+
+.upg{ display:flex; justify-content:space-between; padding:10px; margin:5px; background:#1b0000; }
+
+.float{ position:fixed; animation:up 0.8s forwards; color:red; }
+
+@keyframes up{ from{opacity:1;transform:translateY(0)} to{opacity:0;transform:translateY(-60px)} }
+
+#rageUI{ position:fixed; bottom:0; left:0; width:100%; height:60px; background:rgba(0,0,0,0.9); border-top:2px solid red; } </style>
+
+</head>
+<body><div id="bg1411"></div>
+<div id="score">14:11: <span id="points">0</span></div>
+<div id="levelBox">LEVEL 1 • Anfänger</div>
+<img id="click" src="glitch.png"><div class="left-ui">
+<button class="btn" onclick="openShop()">SHOP</button>
+<button class="btn" onclick="openCPS()">CPS</button>
+<button class="btn" onclick="openSkins()">SKINS</button>
+<button class="btn" onclick="openCodes()">CODES</button>
+</div><div id="shop" class="popup"></div>
+<div id="skins" class="popup"></div>
+<div id="codes" class="popup"></div><div id="rageUI"></div><script>
+
+let points=0;
+let clickPower=1;
+let cps=0;
+let rage=0;
+let multi=1;
+let startTime=Date.now();
+
+let skins={gold:false,diamond:false,rainbow:false,bug:false};
+let usedCodes={};
+
+// BIG LEVEL SYSTEM
+function updateLevel(){
+let lvl="LEVEL 1 • Anfänger";
+if(points>=1000)lvl="LEVEL 2 • Glitcher";
+if(points>=10000)lvl="LEVEL 3 • Hacker";
+if(points>=100000)lvl="LEVEL 4 • Pro";
+if(points>=1000000)lvl="LEVEL 5 • King";
+if(points>=10000000)lvl="LEVEL MAX • 14:11 GOD";
+document.getElementById("levelBox").innerText=lvl;
+}
+
+function update(){
+document.getElementById("points").innerText=Math.floor(points);
+updateLevel();
+}
+
+function floatText(t,x,y){
+let d=document.createElement("div");
+d.className="float";
+d.innerText=t;
+d.style.left=x+"px";
+d.style.top=y+"px";
+document.body.appendChild(d);
+setTimeout(()=>d.remove(),800);
+}
+
+// CLICK
+
+document.getElementById("click").onclick=(e)=>{
+let gain=clickPower*multi;
+points+=gain;
+floatText("+"+gain,e.clientX,e.clientY);
+update();
+};
+
+// CPS
+setInterval(()=>{
+points+=cps;
+update();
+},1000);
+
+// SHOP BIG
+const clickUpgrades=[];
+const cpsUpgrades=[];
+
+for(let i=1;i<=25;i++){
+clickUpgrades.push({name:"Click Boost "+i,cost:i*50,power:i*2});
+cpsUpgrades.push({name:"Auto Core "+i,cost:i*80,power:i*3});
+}
+
+function openShop(){
+let s=document.getElementById("shop");
+s.style.display="block";
+s.innerHTML="<div onclick='closeShop()'>CLOSE</div>";
+clickUpgrades.forEach(u=>{
+let d=document.createElement("div");
+d.className="upg";
+d.innerHTML=`${u.name} <span>${u.cost}</span>`;
+d.onclick=()=>{
+if(points>=u.cost){points-=u.cost;clickPower+=u.power;u.cost=Math.floor(u.cost*1.15);update();openShop();}
+};
+s.appendChild(d);
+});
+}
+
+function closeShop(){document.getElementById("shop").style.display="none";}
+
+function openCPS(){
+let s=document.getElementById("shop");
+s.style.display="block";
+s.innerHTML="<div onclick='closeShop()'>CLOSE CPS</div>";
+cpsUpgrades.forEach(u=>{
+let d=document.createElement("div");
+d.className="upg";
+d.innerHTML=`${u.name} <span>${u.cost}</span>`;
+d.onclick=()=>{
+if(points>=u.cost){points-=u.cost;cps+=u.power;u.cost=Math.floor(u.cost*1.15);update();openCPS();}
+};
+s.appendChild(d);
+});
+}
+
+// SKINS
+function openSkins(){
+alert("Skins System aktiv");
+}
+
+// CODES
+function openCodes(){
+let c=prompt("Code eingeben");
+if(!c)return;
+if(usedCodes[c])return alert("Schon benutzt");
+usedCodes[c]=true;
+if(c==="14:11")points+=1411;
+if(c==="MULTI")multi=2;
+if(c==="BUG")skins.bug=true;
+update();
+}
+
+setInterval(()=>{
+rage=Math.max(0,rage-1);
+},500);
+
+update();
+</script></body>
+</html>
